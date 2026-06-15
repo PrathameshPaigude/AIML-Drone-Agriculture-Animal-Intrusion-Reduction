@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drone Dashboard</title>
+    <style>
+        /* Add this new style for the joystick container */
+        .joystick-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 150px;
+            height: 150px;
+            z-index: 1000;
+        }
+
+        .joystick-container .joystick {
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border: 2px solid #00ffcc;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.5);
+        }
+
+        .joystick-container .joystick::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 50px;
+            height: 50px;
+            background: rgba(0, 255, 204, 0.7);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 10px rgba(0, 255, 204, 0.7);
+        }
+
+        .joystick-container .joystick.active::after {
+            background: rgba(0, 255, 204, 1);
+        }
+
+        /* Add this new style for the joystick feedback */
+        .joystick-feedback {
+            position: fixed;
+            bottom: 200px;
+            right: 20px;
+            background: rgba(10, 10, 20, 0.9);
+            padding: 15px;
+            border-radius: 10px;
+            color: #00ffcc;
+            text-shadow: 0 0 15px #00ffaa;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.5);
+        }
+
+        .joystick-feedback h3 {
+            margin: 0 0 10px 0;
+            font-size: 1.2rem;
+        }
+
+        .joystick-feedback p {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Drone Dashboard</h1>
+    <main>
+        <!-- Connection Section -->
+        <div class="connection-section">
+            <button onclick="connectToDrone()">Connect to COM4</button>
+        </div>
+
+        <!-- Data Container -->
+        <div class="data-container">
+            <div class="data-item">Latitude: <span id="lat">Loading...</span></div>
+            <div class="data-item">Longitude: <span id="lon">Loading...</span></div>
+            <div class="data-item">Altitude (m): <span id="alt">Loading...</span></div>
+            <div class="data-item">Ground Speed (m/s): <span id="groundspeed">Loading...</span></div>
+            <div class="data-item">Air Speed (m/s): <span id="airspeed">Loading...</span></div>
+            <div class="data-item">Yaw: <span id="yaw">Loading...</span></div>
+            <div class="data-item">Pitch: <span id="pitch">Loading...</span></div>
+            <div class="data-item">Roll: <span id="roll">Loading...</span></div>
+            <div class="data-item">Gyro X: <span id="gyro_x">Loading...</span></div>
+            <div class="data-item">Gyro Y: <span id="gyro_y">Loading...</span></div>
+            <div class="data-item">Gyro Z: <span id="gyro_z">Loading...</span></div>
+            <div class="data-item">Accel X: <span id="accel_x">Loading...</span></div>
+            <div class="data-item">Accel Y: <span id="accel_y">Loading...</span></div>
+            <div class="data-item">Accel Z: <span id="accel_z">Loading...</span></div>
+        </div>
+
+        <!-- Arm/Disarm Buttons -->
+        <div class="arm-disarm-buttons">
+            <button onclick="armDrone()">Arm Drone</button>
+            <button onclick="disarmDrone()">Disarm Drone</button>
+        </div>
+
+        <!-- Map Link -->
+        <div class="map-link">
+            <a href="/map">View Live Map</a>
+        </div>
+
+        <!-- Background Drones -->
+        <div class="background">
+            <div class="drone"></div>
+            <div class="drone"></div>
+            <div class="drone"></div>
+            <div class="drone"></div>
+            <div class="drone"></div>
+        </div>
+    </main>
+
+    <!-- Joystick Container -->
+    <div class="joystick-container">
+        <div id="joystick"></div>
+    </div>
+
+    <!-- Joystick Feedback -->
+    <div class="joystick-feedback">
+        <h3>Joystick Controls</h3>
+        <p>Yaw: <span id="joystick-yaw">0</span></p>
+        <p>Pitch: <span id="joystick-pitch">0</span></p>
+        <p>Roll: <span id="joystick-roll">0</span></p>
+        <p>Throttle: <span id="joystick-throttle">0</span></p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/nipplejs@0.9.0/dist/nipplejs.min.js"></script>
+    <script>
+        // Initialize joystick
+        const joystick = nipplejs.create({
+            zone: document.getElementById('joystick'),
+            mode: 'static',
+            position: { left: '50%', top: '50%' },
+            color: '#00ffcc',
+            size: 150,
+            threshold: 0.1,
+        });
+
+        let isDroneArmed = false;
+
+        // Function to connect to the hardcoded COM4 port
+        async function connectToDrone() {
+            try {
+                const response = await fetch('/connect', { method: 'POST' });
+                if (!response.ok) throw new Error('Failed to connect');
+                const result = await response.json();
+                alert(result.status);
+            } catch (error) {
+                console.error('Error connecting to drone:', error);
+                alert('Failed to connect to drone');
+            }
+        }
+
+        // Function to send joystick data to the backend
+        async function sendJoystickData(yaw, pitch, roll, throttle) {
+            try {
+                const response = await fetch('/update_joystick', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ yaw, pitch, roll, throttle }),
+                });
+                if (!response.ok) throw new Error('Failed to update joystick data');
+            } catch (error) {
+                console.error('Error sending joystick data:', error);
+            }
+        }
+
+        // Update joystick data when moved
+        joystick.on('move', (evt, data) => {
+            if (!isDroneArmed) return; // Only allow control if drone is armed
+
+            const { angle, distance, force } = data;
+            const rad = angle.radian;
+
+            // Calculate yaw, pitch, roll, and throttle
+            const yaw = Math.sin(rad) * force;
+            const pitch = Math.cos(rad) * force;
+            const roll = Math.sin(rad) * force;
+            const throttle = distance;
+
+            // Send joystick data to the backend
+            sendJoystickData(yaw, pitch, roll, throttle);
+        });
+
+        joystick.on('end', () => {
+            // Reset joystick data when released
+            sendJoystickData(0, 0, 0, 0);
+        });
+
+        // Function to arm the drone
+        async function armDrone() {
+            try {
+                const response = await fetch('/arm', { method: 'POST' });
+                if (!response.ok) throw new Error('Failed to arm drone');
+                const result = await response.json();
+                alert(result.status);
+                isDroneArmed = true; // Enable joystick controls
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to arm drone');
+            }
+        }
+
+        // Function to disarm the drone
+        async function disarmDrone() {
+            try {
+                const response = await fetch('/disarm', { method: 'POST' });
+                if (!response.ok) throw new Error('Failed to disarm drone');
+                const result = await response.json();
+                alert(result.status);
+                isDroneArmed = false; // Disable joystick controls
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to disarm drone');
+            }
+        }
+    </script>
+</body>
+</html>

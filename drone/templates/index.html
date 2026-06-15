@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drone Dashboard</title>
+    <style>
+        /* Global Styles */
+       /* Global Styles */
+       /* Global Styles */
+       /* Global Styles */
+       body {
+           font-family: 'Poppins', Arial, sans-serif;
+           margin: 0;
+           padding: 0;
+           background: radial-gradient(circle, #0d0d26, #02010a);
+           color: #ffffff;
+           min-height: 100vh;
+           display: flex;
+           justify-content: center;
+           align-items: center;
+           overflow: hidden; /* Prevent scrollbars */
+           position: relative; /* Required for animated elements */
+       }
+
+       /* Title Styles */
+       h1 {
+           font-size: 2.5rem;
+           margin-bottom: 30px;
+           color: #00ffcc;
+           text-shadow: 0 0 15px #00ffcc, 0 0 30px #00ffaa;
+           text-align: center;
+       }
+
+       /* Main Container */
+       main {
+           display: flex;
+           flex-direction: column;
+           align-items: center;
+           width: 90%;
+           max-width: 1200px;
+           background: rgba(10, 10, 20, 0.9);
+           border-radius: 20px;
+           box-shadow: 0 0 30px rgba(0, 255, 204, 0.4);
+           padding: 30px;
+           z-index: 2; /* Keeps it above the animated drones */
+           position: relative;
+       }
+
+       /* Data Container */
+       .data-container {
+           display: grid;
+           grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+           gap: 20px;
+           width: 100%;
+           overflow: hidden;
+       }
+
+       /* Data Item Styles */
+       .data-item {
+           background: linear-gradient(145deg, #1c1c3a, #121226);
+           border: 1px solid #272742;
+           border-radius: 15px;
+           padding: 15px;
+           text-align: center;
+           font-size: 1.2rem;
+           color: #00ffcc;
+           text-shadow: 0 0 15px #00ffaa;
+           box-shadow: 0 5px 10px rgba(0, 255, 204, 0.2);
+           transition: transform 0.3s, box-shadow 0.3s;
+       }
+
+       .data-item:hover {
+           transform: translateY(-5px);
+           box-shadow: 0 10px 20px rgba(0, 255, 204, 0.5);
+       }
+
+       /* Map Link Button */
+       .map-link {
+           margin-top: 20px;
+           text-align: center;
+           width: 100%;
+       }
+
+       .map-link a {
+           text-decoration: none;
+           background: linear-gradient(135deg, #00ffaa, #006666);
+           color: #000;
+           font-size: 1rem;
+           padding: 15px 30px;
+           border-radius: 30px;
+           box-shadow: 0 5px 15px rgba(0, 255, 204, 0.5);
+           transition: transform 0.3s, box-shadow 0.3s;
+       }
+
+       .map-link a:hover {
+           transform: translateY(-5px);
+           box-shadow: 0 15px 25px rgba(0, 255, 204, 0.7);
+       }
+
+       /* Drone Background Animations */
+       .drone {
+           position: absolute;
+           width: 80px;
+           height: auto;
+           animation: float-drones 10s linear infinite;
+           opacity: 0.7;
+           z-index: 1;
+           background: url('image.png') no-repeat center center; /* Replace with the image path */
+           background-size: contain;
+       }
+
+       /* Animating Drones */
+       @keyframes float-drones {
+           0% {
+               transform: translate(-100px, 10vh) scale(0.8);
+               opacity: 0.5;
+           }
+           50% {
+               transform: translate(100vw, 30vh) scale(1);
+               opacity: 1;
+           }
+           100% {
+               transform: translate(-100px, 80vh) scale(0.8);
+               opacity: 0.5;
+           }
+       }
+
+       /* Adding Multiple Drones */
+       .drone:nth-child(1) {
+           animation-delay: 0s;
+           top: 10%;
+           left: -100px;
+       }
+
+       .drone:nth-child(2) {
+           animation-delay: 2s;
+           top: 30%;
+           left: -200px;
+       }
+
+       .drone:nth-child(3) {
+           animation-delay: 4s;
+           top: 50%;
+           left: -300px;
+       }
+
+       .drone:nth-child(4) {
+           animation-delay: 6s;
+           top: 70%;
+           left: -400px;
+       }
+
+       .drone:nth-child(5) {
+           animation-delay: 8s;
+           top: 90%;
+           left: -500px;
+       }
+
+       /* Responsive Design */
+       @media (max-width: 768px) {
+           h1 {
+               font-size: 1.8rem;
+           }
+
+           .data-container {
+               grid-template-columns: 1fr; /* Single column on small screens */
+           }
+
+           .data-item {
+               font-size: 1rem;
+           }
+       }
+
+       /* Arm/Disarm Button Styles */
+       .arm-disarm-buttons {
+           display: flex;
+           justify-content: center;
+           gap: 20px;
+           margin-top: 20px;
+       }
+
+       .arm-disarm-buttons button {
+           background: linear-gradient(135deg, #00ffaa, #006666);
+           color: #000;
+           font-size: 1rem;
+           padding: 15px 30px;
+           border: none;
+           border-radius: 30px;
+           box-shadow: 0 5px 15px rgba(0, 255, 204, 0.5);
+           transition: transform 0.3s, box-shadow 0.3s;
+           cursor: pointer;
+       }
+
+       .arm-disarm-buttons button:hover {
+           transform: translateY(-5px);
+           box-shadow: 0 15px 25px rgba(0, 255, 204, 0.7);
+       }
+        /* Add this new style for the connection section */
+        .connection-section {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .connection-section select, .connection-section button {
+            padding: 10px;
+            font-size: 1rem;
+            border-radius: 5px;
+            border: 1px solid #00ffcc;
+            background: #1c1c3a;
+            color: #00ffcc;
+            margin: 5px;
+        }
+
+        .connection-section button {
+            background: linear-gradient(135deg, #00ffaa, #006666);
+            color: #000;
+            cursor: pointer;
+        }
+
+        .connection-section button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 204, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <h1>Drone Dashboard</h1>
+    <main>
+        <!-- Connection Section -->
+        <div class="connection-section">
+            <select id="comPorts">
+                <option value="">Select COM Port</option>
+            </select>
+            <button onclick="scanPorts()">Scan Ports</button>
+            <button onclick="connectToDrone()">Connect</button>
+        </div>
+
+        <!-- Data Container -->
+        <div class="data-container">
+            <div class="data-item">Latitude: <span id="lat">Loading...</span></div>
+            <div class="data-item">Longitude: <span id="lon">Loading...</span></div>
+            <div class="data-item">Altitude (m): <span id="alt">Loading...</span></div>
+            <div class="data-item">Ground Speed (m/s): <span id="groundspeed">Loading...</span></div>
+            <div class="data-item">Air Speed (m/s): <span id="airspeed">Loading...</span></div>
+            <div class="data-item">Yaw: <span id="yaw">Loading...</span></div>
+            <div class="data-item">Pitch: <span id="pitch">Loading...</span></div>
+            <div class="data-item">Roll: <span id="roll">Loading...</span></div>
+            <div class="data-item">Gyro X: <span id="gyro_x">Loading...</span></div>
+            <div class="data-item">Gyro Y: <span id="gyro_y">Loading...</span></div>
+            <div class="data-item">Gyro Z: <span id="gyro_z">Loading...</span></div>
+            <div class="data-item">Accel X: <span id="accel_x">Loading...</span></div>
+            <div class="data-item">Accel Y: <span id="accel_y">Loading...</span></div>
+            <div class="data-item">Accel Z: <span id="accel_z">Loading...</span></div>
+        </div>
+
+        <!-- Arm/Disarm Buttons -->
+        <div class="arm-disarm-buttons">
+            <button onclick="armDrone()">Arm Drone</button>
+            <button onclick="disarmDrone()">Disarm Drone</button>
+        </div>
+
+        <!-- Map Link -->
+        <div class="map-link">
+            <a href="/map">View Live Map</a>
+        </div>
+
+        <!-- Background Drones -->
+        <div class="background">
+            <div class="drone"></div>
+            <div class="drone"></div>
+            <div class="drone"></div>
+            <div class="drone"></div>
+            <div class="drone"></div>
+        </div>
+    </main>
+
+    <script>
+        // Function to scan for available COM ports
+        async function scanPorts() {
+            try {
+                const response = await fetch('/scan_ports');
+                if (!response.ok) throw new Error('Failed to scan ports');
+                const data = await response.json();
+                const comPorts = document.getElementById('comPorts');
+                comPorts.innerHTML = '<option value="">Select COM Port</option>';
+                data.com_ports.forEach(port => {
+                    comPorts.innerHTML += `<option value="${port}">${port}</option>`;
+                });
+            } catch (error) {
+                console.error('Error scanning ports:', error);
+                alert('Failed to scan COM ports');
+            }
+        }
+
+        // Function to connect to the selected COM port
+        async function connectToDrone() {
+            const comPort = document.getElementById('comPorts').value;
+            if (!comPort) {
+                alert('Please select a COM port');
+                return;
+            }
+            try {
+                const response = await fetch('/connect', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ com_port: comPort }),
+                });
+                if (!response.ok) throw new Error('Failed to connect');
+                const result = await response.json();
+                alert(result.status);
+            } catch (error) {
+                console.error('Error connecting to drone:', error);
+                alert('Failed to connect to drone');
+            }
+        }
+
+        // Function to arm the drone
+        async function armDrone() {
+            try {
+                const response = await fetch('/arm', { method: 'POST' });
+                if (!response.ok) throw new Error('Failed to arm drone');
+                const result = await response.json();
+                alert(result.status);
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to arm drone');
+            }
+        }
+
+        // Function to disarm the drone
+        async function disarmDrone() {
+            try {
+                const response = await fetch('/disarm', { method: 'POST' });
+                if (!response.ok) throw new Error('Failed to disarm drone');
+                const result = await response.json();
+                alert(result.status);
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to disarm drone');
+            }
+        }
+
+        // Fetch drone data periodically to update the dashboard
+        async function fetchDroneData() {
+            try {
+                const response = await fetch('/get_drone_data');
+                if (!response.ok) throw new Error('Network response was not ok');
+                const data = await response.json();
+
+                document.getElementById('lat').textContent = data.lat.toFixed(6);
+                document.getElementById('lon').textContent = data.lon.toFixed(6);
+                document.getElementById('alt').textContent = data.alt.toFixed(2);
+                document.getElementById('groundspeed').textContent = data.groundspeed.toFixed(2);
+                document.getElementById('airspeed').textContent = data.airspeed.toFixed(2);
+                document.getElementById('yaw').textContent = data.yaw.toFixed(2);
+                document.getElementById('pitch').textContent = data.pitch.toFixed(2);
+                document.getElementById('roll').textContent = data.roll.toFixed(2);
+                document.getElementById('gyro_x').textContent = data.gyro_x.toFixed(2);
+                document.getElementById('gyro_y').textContent = data.gyro_y.toFixed(2);
+                document.getElementById('gyro_z').textContent = data.gyro_z.toFixed(2);
+                document.getElementById('accel_x').textContent = data.accel_x.toFixed(2);
+                document.getElementById('accel_y').textContent = data.accel_y.toFixed(2);
+                document.getElementById('accel_z').textContent = data.accel_z.toFixed(2);
+            } catch (error) {
+                console.error('Failed to fetch drone data:', error);
+            }
+        }
+
+        // Update the dashboard every second
+        setInterval(fetchDroneData, 1000);
+    </script>
+</body>
+</html>

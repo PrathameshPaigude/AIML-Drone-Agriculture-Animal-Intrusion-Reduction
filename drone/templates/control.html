@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drone Control</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 50px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 18px;
+            margin: 10px;
+            cursor: pointer;
+        }
+        .arm {
+            background-color: green;
+            color: white;
+            border: none;
+        }
+        .disarm {
+            background-color: red;
+            color: white;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>Drone Control Panel</h1>
+
+    <button class="arm" onclick="armDrone()">Arm Drone</button>
+    <button class="disarm" onclick="disarmDrone()">Disarm Drone</button>
+
+    <p id="status">Status: Waiting for action...</p>
+
+    <h2>Use Keyboard to Fly</h2>
+    <p>W - Forward | A - Left | S - Backward | D - Right</p>
+    <p>Up Arrow - Increase Throttle | Down Arrow - Decrease Throttle</p>
+
+    <script>
+        let isMoving = false;  // To prevent repeat signals
+
+        function sendMoveCommand(direction) {
+            if (!isMoving) {
+                isMoving = true;
+                fetch('/move', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ direction: direction })
+                }).then(response => response.json())
+                  .then(data => document.getElementById('status').textContent = "Status: " + data.message)
+                  .catch(error => document.getElementById('status').textContent = "Error: " + error);
+            }
+        }
+
+        function stopMove() {
+            isMoving = false;
+            fetch('/move', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ direction: "stop" })  // Stops movement
+            });
+        }
+
+        function armDrone() {
+            fetch('/arm', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => document.getElementById('status').textContent = "Status: " + data.message)
+                .catch(error => document.getElementById('status').textContent = "Error: " + error);
+        }
+
+        function disarmDrone() {
+            fetch('/disarm', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => document.getElementById('status').textContent = "Status: " + data.message)
+                .catch(error => document.getElementById('status').textContent = "Error: " + error);
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'w') sendMoveCommand("forward");
+            if (event.key === 's') sendMoveCommand("backward");
+            if (event.key === 'a') sendMoveCommand("left");
+            if (event.key === 'd') sendMoveCommand("right");
+            if (event.key === 'ArrowUp') sendMoveCommand("increase_throttle");
+            if (event.key === 'ArrowDown') sendMoveCommand("decrease_throttle");
+        });
+
+        document.addEventListener('keyup', function(event) {
+            stopMove();
+        });
+    </script>
+</body>
+</html>

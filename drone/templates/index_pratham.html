@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drone Dashboard</title>
+    <style>
+        /* CSS Styles */
+        body {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+            background-color: #000;
+            color: #fff;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 5px;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: #00aaff;
+            border-bottom: 2px solid #00aaff;
+            height: 5vh;
+        }
+
+        .content-container {
+            display: flex;
+            flex-direction: row;
+            height: 90vh;
+            width: 100%;
+        }
+
+        .main-container {
+            display: flex;
+            height: 100%;
+            width: 60%;
+            padding: 20px;
+        }
+
+        .second_half {
+            width: 40%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+        }
+
+        .video-section {
+            display: grid;
+            grid-template-rows: repeat(3, 1fr);
+            gap: 15px;
+            width: 60%;
+            padding-right: 20px;
+            font-size: 10px;
+        }
+
+        .video-panel {
+            background-color: rgba(128, 128, 128, 0.2);
+            border: 1px solid #00aaff;
+            display: flex;
+            flex-direction: column;
+            border-radius: 10px;
+            padding: 10px;
+            align-items: center;
+            transition: transform 0.05s ease;
+            cursor: pointer;
+        }
+
+        .video-panel img {
+            width: 80%;
+            border-radius: 10px;
+        }
+
+        .sidebar {
+            width: 40%;
+            background-color: rgba(128, 128, 128, 0.2);
+            padding: 12px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            margin-left: 20px;
+        }
+
+        .warning-content {
+            font-size: 16px;
+            color: #ff6666;
+            height: 93%;
+            padding: 10px;
+            background-color: rgba(255, 255, 255, 0.1);
+            overflow-y: auto;
+        }
+
+        .warning {
+            margin-bottom: 5px;
+            padding: 5px;
+            border-radius: 5px;
+            background-color: rgba(255, 102, 102, 0.2);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .warning:hover {
+            background-color: rgba(255, 102, 102, 0.4);
+        }
+
+        .warning-images {
+            display: flex;
+            gap: 5px;
+        }
+
+        .warning-image {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+        }
+
+        .modal-content {
+            position: relative;
+            margin: auto;
+            padding: 20px;
+            width: 80%;
+            height: 80%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .modal-images {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .modal-image {
+            max-width: 45%;
+            max-height: 400px;
+            border-radius: 10px;
+            border: 2px solid #00aaff;
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 20px;
+            top: 10px;
+            color: #fff;
+            font-size: 30px;
+            cursor: pointer;
+        }
+
+        #war {
+            cursor: pointer;
+            color: #00aaff;
+            font-weight: bold;
+        }
+
+        #view {
+            width: 100%;
+            height: 70%;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+        }
+
+        #view_2 {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #map {
+            width: 70%;
+            height: 100%;
+            margin: 0;
+            border-radius: 10px;
+            border: 2px solid #000;
+            position: relative;
+        }
+
+        .speedometer {
+            width: 105px;
+            height: 110px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background-color: rgba(128, 128, 128, 0.2);
+            border-radius: 10px;
+            border: 2px solid hsl(200, 100%, 50%);
+            position: relative;
+        }
+
+        .speedometer2 {
+            width: 115px;
+            height: 110px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: rgba(128, 128, 128, 0.2);
+            border-radius: 10px;
+            border: 2px solid hsl(200, 100%, 50%);
+            position: relative;
+            perspective: 500px;
+        }
+
+        .needle {
+            width: 4px;
+            height: 40px;
+            background-color: #ff0000;
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom center;
+            transform: translateX(-50%) rotate(0deg);
+            transition: transform 0.1s ease;
+        }
+
+        .box {
+            width: 60px;
+            height: 60px;
+            background-color: #333;
+            border: 2px solid #00aaff;
+            transform-origin: center;
+            transform-style: preserve-3d;
+            transition: transform 0.1s ease;
+        }
+
+        #speed {
+            font-size: 14px;
+            font-weight: bold;
+            color: #00aaff;
+            margin-top: 50px;
+        }
+
+        #orientation {
+            font-size: 12px;
+            font-weight: bold;
+            color: #00aaff;
+            margin-top: 5px;
+        }
+
+        #telemetry {
+            width: 160px;
+            height: 370px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border: 2px solid #ffffff;
+            font-size: 11px;
+            font-weight: bold;
+            text-align: left;
+            padding: 10px;
+            overflow-y: auto;
+            background-color: rgba(128, 128, 128, 0.2);
+        }
+
+        .speed_variables {
+            display: flex;
+            flex-direction: row;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #showOnMap {
+            width: 22px;
+            height: 22px;
+            display: flex;
+            background-color: transparent;
+            border: none;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            cursor: pointer;
+            z-index: 1000;
+        }
+
+        #showOnMap img {
+            width: 100%;
+            height: 100%;
+        }
+
+        #arm_disarm {
+            display: flex;
+            flex-direction: row;
+            gap: 10%;
+            justify-content: center;
+            align-items: center;
+            margin: 10%;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/leaflet.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/leaflet.css" />
+</head>
+<body>
+    <div class="top">
+        <div>WELCOME TO DRONE MANIA</div>
+        <div id="serial_port">
+            <select id="port_list">
+                <option value="">Select a port</option>
+            </select>
+            <button onclick="refreshPorts()">Refresh</button>
+            <button onclick="connectPort()">Connect</button>
+        </div>
+    </div>
+    <div class="content-container">
+        <div class="main-container">
+            <div class="video-section">
+                <div class="video-panel">
+                    <div>Original Video</div>
+                    <img src="{{ url_for('video_feed', version='original') }}" alt="Original Video Feed">
+                </div>
+                <div class="video-panel">
+                    <div id="count_processed_1">Human Detection Count: 0</div>
+                    <img src="{{ url_for('video_feed', version='processed_1') }}" alt="Human Detection Feed">
+                </div>
+                <div class="video-panel">
+                    <div id="count_processed_2">Thermal Video Count: 0</div>
+                    <img src="{{ url_for('video_feed', version='processed_3') }}" alt="Thermal Video Feed">
+                </div>
+            </div>
+            <div class="sidebar">
+                <span id="war">Warnings ...</span>
+                <div class="warning-content" id="warning">
+                    <!-- Warning elements will be added here dynamically -->
+                </div>
+            </div>
+        </div>
+        <div class="second_half">
+            <h2>Live DATA</h2>
+            <div id="view">
+                <div id="view_2">
+                    <div id="map">
+                        <button id="showOnMap">
+                            <img id="showOnMapImg" src="{{ url_for('static', filename='search.png') }}" alt="Show">
+                        </button>
+                    </div>
+                    <div class="speed_variables">
+                        <div class="speedometer">
+                            <div class="needle" id="needle"></div>
+                            <span id="speed">0</span> km/h
+                        </div>
+                        <div class="speedometer2">
+                            <div class="box" id="orientationBox"></div>
+                            <span id="orientation">Pitch/Roll</span>
+                        </div>
+                    </div>
+                </div>
+                <div id="telemetry">
+                    <p><strong>Lat :&nbsp</strong> <span id="lat">0.000000</span></p>
+                    <p><strong>Lon :&nbsp</strong> <span id="lon">0.000000</span></p>
+                    <p><strong>Alt :&nbsp</strong> <span id="alt">0.000000</span></p>
+                    <p><strong>G-S :&nbsp</strong> <span id="groundspeed">0.000000</span> m/s</p>
+                    <p><strong>Yaw :&nbsp</strong> <span id="yaw">0.00</span> &deg;</p>
+                    <p><strong>Pitch:&nbsp</strong> <span id="pitch">0.00</span> &deg;</p>
+                    <p><strong>Roll:&nbsp&nbsp</strong> <span id="roll">0.00</span> &deg;</p>
+                    <p><strong>G X:&nbsp&nbsp</strong> <span id="gyro_x">0.00</span> &deg;/s</p>
+                    <p><strong>G Y:&nbsp&nbsp</strong> <span id="gyro_y">0.00</span> &deg;/s</p>
+                    <p><strong>G Z:&nbsp&nbsp</strong> <span id="gyro_z">0.00</span> &deg;/s</p>
+                    <p><strong>Acc-X:</strong> <span id="accel_x">0.00</span> m/s²</p>
+                    <p><strong>Acce-Y:</strong> <span id="accel_y">0.00</span> m/s²</p>
+                    <p><strong>Acce-Z:</strong> <span id="accel_z">0.00</span> m/s²</p>
+                    <p><strong>F-Sensor:</strong> <span id="front_sensor">0.00</span> V</p>
+                    <p><strong>B-Sensor:</strong> <span id="back_sensor">0.00</span> V</p>
+                    <p><strong>U-F:</strong> <span id="ultrasonic_front">0.00</span> V</p>
+                    <p><strong>U-B:</strong> <span id="ultrasonic_back">0.00</span> V</p>
+                    <p><strong>U-R:</strong> <span id="right_sensor">0.00</span> V</p>
+                    <p><strong>U-L:</strong> <span id="left_sensor">0.00</span> V</p>
+                    <p><strong>G-S:</strong> <span id="gas_sensor">0.00</span> V</p>
+                </div>
+            </div>
+            <div id="arm_disarm">
+                <div id="arm">
+                    <button onclick="arm()" id="arm_button">Arm</button>
+                </div>
+                <div id="disarm">
+                    <button onclick="disarm()" id="disarm_button">Disarm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // JavaScript Code (See previous response for full JS)
+    </script>
+</body>
+</html>
